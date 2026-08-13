@@ -3,25 +3,34 @@ class MacSimModel:
         print("""\n#----------------------------------------
 # [1] 필터 입력
 #---------------------------------------""")
-        print("필터 A (3줄 입력, 공백 구분)")
-        a1_int = MacSimModel.to_list(1)
-        a2_int = MacSimModel.to_list(2)
-        a3_int = MacSimModel.o_list(3)
-        filter_a = [a1_int, a2_int, a3_int]
-        print(filter_a)
+        print("필터 A (각 줄에 3개의 숫자를 공백으로 구분해 입력하세요.)")
+        filter_a = []
+        for i in range(1,4):
+            filter_a.append(MacSimModel.to_list(i))
+        print("\n")
+        for i in range(0, len(filter_a)):
+            print(filter_a[i])
 
-        print("\n필터 B (3줄 입력, 공백 구분)")
-        b1_int = MacSimModel.to_list(1)
-        b2_int = MacSimModel.to_list(2)
-        b3_int = MacSimModel.o_list(3)
-        filter_b = [b1_int, b2_int, b3_int]
-        print(filter_b)
+        print("\n필터 B (각 줄에 3개의 숫자를 공백으로 구분해 입력하세요.)")
+        filter_b = []
+        for i in range(1,4):
+            filter_b.append(MacSimModel.to_list(i))
+        print("\n")
+        for i in range(0, len(filter_b)):
+            print(filter_b[i])
 
         print("""\n#---------------------------------------
 # [2] 패턴 입력
 #---------------------------------------
-패턴 (3줄 입력, 공백 구분)""")
-        
+패턴 (각 줄에 3개의 숫자를 공백으로 구분해 입력하세요.)""")
+        pattern = []
+        for i in range(1,4):
+            pattern.append(MacSimModel.to_list(i))
+        print("\n")
+        for i in range(0, len(pattern)):
+            print(pattern[i])
+
+
 
 
         
@@ -30,7 +39,7 @@ class MacSimModel:
     @staticmethod
     def to_list(row):
         while True:
-            a_str = input()
+            a_str = input("\n")
             a_str = a_str.split(" ")
             del a_str[4:]   # 4개 이상은 삭제
             # 입력 검증
