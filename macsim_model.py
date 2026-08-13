@@ -1,3 +1,5 @@
+import time
+
 class MacSimModel:
     def mode_one():
         print("""\n#----------------------------------------
@@ -30,6 +32,15 @@ class MacSimModel:
         for i in range(0, len(pattern)):
             print(pattern[i])
 
+        print("""#---------------------------------------
+# [3] MAC 결과
+#---------------------------------------""")
+        # MAC 연산
+        result = {}
+        result = MacSimModel.mac_result(filter_a, filter_b, pattern)
+
+        print(f"A 점수: {result['point_a']}")
+        print(f"B 점수: {result['point_b']}")
 
 
 
@@ -58,7 +69,30 @@ class MacSimModel:
                 print("⚠️ '공백'을 구분자로 사용하여 숫자 3개만 넣어주세요.")
                 continue
 
+    @staticmethod
+    def mac_result(fil_a,fil_b,pat):
+        # 필터 A 점수 계산
+        start_time = time.perf_counter()
+        point_a = 0
+        for i in range(0,len(fil_a)):
+            for j in range(0,len(fil_a[i])):
+                point_a += fil_a[i][j] * pat[i][j]
+
+        # 필터 B 점수 계산
+        point_b = 0
+        for i in range(0,len(fil_b)):
+            for j in range(0,len(fil_b[i])):
+                point_b += fil_b[i][j] * pat[i][j]
+        end_time = time.perf_counter()
         
+        # 시간 측정
+        mac_time_avg = (end_time - start_time) / ()
+        
+
+        # 딕셔너리 형태로 반환
+        result = {"point_a" : point_a, "point_b" : point_b}
+        
+        return result # 나중에 연산 시간도 같이 return하게 수정할 예정
         
 
 
