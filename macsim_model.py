@@ -1,8 +1,9 @@
 import time
 
 class MacSimModel:
+    # ================================ MODE 1 ================================
     def mode_one():
-        print("""\n#----------------------------------------
+        print("""\n#---------------------------------------
 # [1] 필터 입력
 #---------------------------------------""")
         print("필터 A (각 줄에 3개의 숫자를 공백으로 구분해 입력하세요.)")
@@ -41,7 +42,12 @@ class MacSimModel:
 
         print(f"A 점수: {result['point_a']}")
         print(f"B 점수: {result['point_b']}")
-
+        print(f"연산 시간(평균/10회): {result['mac_time_avg']:.3f} ms")
+        print(f"mac 연산 횟수: {result['mac_cycle']}회")
+        if result['evaluation'] == 'UNDECIDED':
+            print("판정: 판정 불가 (|A-B| < 1e-9)")
+        else : print(f"판정: 필터 {result['evaluation']}")
+        input("\n메뉴로 돌아가시려면 Enter를 눌러주세요.")
 
 
         
@@ -72,25 +78,42 @@ class MacSimModel:
     @staticmethod
     def mac_result(fil_a,fil_b,pat):
         # 필터 A 점수 계산
-        start_time = time.perf_counter()
-        point_a = 0
-        for i in range(0,len(fil_a)):
-            for j in range(0,len(fil_a[i])):
-                point_a += fil_a[i][j] * pat[i][j]
+        cycle_10 = 1 # mac 연산 평균을 위한 10번 계산
+        total_time = 0
+        while cycle_10 <= 10:
+            start_time = time.perf_counter() # 측정 시작
+            point_a = 0
+            for i in range(0,len(fil_a)):
+                for j in range(0,len(fil_a[i])):
+                    point_a += fil_a[i][j] * pat[i][j]
 
-        # 필터 B 점수 계산
-        point_b = 0
-        for i in range(0,len(fil_b)):
-            for j in range(0,len(fil_b[i])):
-                point_b += fil_b[i][j] * pat[i][j]
-        end_time = time.perf_counter()
+            # 필터 B 점수 계산
+            point_b = 0
+            for i in range(0,len(fil_b)):
+                for j in range(0,len(fil_b[i])):
+                    point_b += fil_b[i][j] * pat[i][j]
+            end_time = time.perf_counter()
+            total_time += end_time - start_time
+            cycle_10 += 1
         
-        # 시간 측정
-        mac_time_avg = (end_time - start_time) / ()
+        # 연산 횟수
+        mac_cycle = (len(fil_a) * len(fil_a[0]))
+        # 시간 측정(초 단위로 측정되므로 *1000 으로 ms 단위로 변환)
+        mac_time_avg = (total_time/10) * 1000
+        # 판정
+        if abs(point_a - point_b) < 1e-9 :
+            evaluation = "UNDECIDED"
+        elif point_a > point_b:
+            evaluation = "A"
+        else : evaluation = "B"
+
         
 
         # 딕셔너리 형태로 반환
-        result = {"point_a" : point_a, "point_b" : point_b}
+        result = {
+            "point_a" : point_a, "point_b" : point_b, "mac_time_avg" : mac_time_avg,
+            "mac_cycle" : mac_cycle, "evaluation" : evaluation
+            }
         
         return result # 나중에 연산 시간도 같이 return하게 수정할 예정
         
