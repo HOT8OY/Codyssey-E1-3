@@ -1,4 +1,5 @@
 import time
+import json
 
 class MacSimModel:
     # ================================ MODE 1 ================================
@@ -49,10 +50,34 @@ class MacSimModel:
         else : print(f"판정: 필터 {result['evaluation']}")
         input("\n메뉴로 돌아가시려면 Enter를 눌러주세요.")
 
+    # ================================ MODE 2 ================================
+    def mode_two():
+        with open("data/data.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+        print("""#---------------------------------------
+# [1] 필터 로드
+#---------------------------------------""")
+        size_5_filter = data["filter"]["size_5"]
+        print("✓ size_5  필터 로드 완료 (Cross, X)")
+        size_13_filter = data["filter"]["size_13"]
+        print("✓ size_13  필터 로드 완료 (Cross, X)")
+        size_25_filter = data["filter"]["size_25"]
+        print("✓ size_25  필터 로드 완료 (Cross, X)")
+        input("\n패턴 분석을 진행하시려면 Enter를 눌러주세요.")
+        
+        print("""#---------------------------------------
+# [2] 패턴 분석 (라벨 정규화 적용)
+#---------------------------------------""")
+        # filter_
+        # MacSimModel.mac_result()
+        # print(f"---- size_5_1 ----")
+        # print(f"Cross 점수: {}")
+        
+
 
         
     
-# ================================ 도구 ================================
+    # ================================ 도구 ================================
     @staticmethod
     def to_list(row):
         while True:
@@ -82,13 +107,13 @@ class MacSimModel:
         total_time = 0
         while cycle_10 <= 10:
             start_time = time.perf_counter() # 측정 시작
-            point_a = 0
+            point_a = 0.0
             for i in range(0,len(fil_a)):
                 for j in range(0,len(fil_a[i])):
                     point_a += fil_a[i][j] * pat[i][j]
 
             # 필터 B 점수 계산
-            point_b = 0
+            point_b = 0.0
             for i in range(0,len(fil_b)):
                 for j in range(0,len(fil_b[i])):
                     point_b += fil_b[i][j] * pat[i][j]

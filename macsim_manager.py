@@ -24,7 +24,9 @@ class MacSimManager:
                     MacSimModel.mode_one()
 
                 case "2":
+                    print("\n#=======================================")
                     print("\n모드 2. data.json 분석 모드로 진입합니다.")
+                    MacSimModel.mode_two()
 
                 case "9":
                     print("\n프로그램을 종료합니다.")
