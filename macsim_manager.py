@@ -19,12 +19,12 @@ class MacSimManager:
 
             match choice:
                 case "1":
-                    print("\n#=======================================")
+                    # print("\n#=======================================")
                     print("\n모드 1. 사용자 입력 모드로 진입합니다.")
                     MacSimModel.mode_one()
 
                 case "2":
-                    print("\n#=======================================")
+                    # print("\n#=======================================")
                     print("\n모드 2. data.json 분석 모드로 진입합니다.")
                     MacSimModel.mode_two()
 

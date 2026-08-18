@@ -39,7 +39,7 @@ class MacSimModel:
 #---------------------------------------""")
         # MAC 연산
         result = {}
-        result = MacSimModel.mac_result(filter_a, filter_b, pattern)
+        result = MacSimModel.mac_result(filter_a, filter_b, pattern, 10)
 
         print(f"A 점수: {result['point_a']}")
         print(f"B 점수: {result['point_b']}")
@@ -54,28 +54,45 @@ class MacSimModel:
     def mode_two():
         with open("data/data.json", "r", encoding="utf-8") as f:
             data = json.load(f)
-        print("""#---------------------------------------
+        print("""\n#---------------------------------------
 # [1] 필터 로드
 #---------------------------------------""")
-        size_5_filter = data["filter"]["size_5"]
-        print("✓ size_5  필터 로드 완료 (Cross, X)")
-        size_13_filter = data["filter"]["size_13"]
-        print("✓ size_13  필터 로드 완료 (Cross, X)")
-        size_25_filter = data["filter"]["size_25"]
-        print("✓ size_25  필터 로드 완료 (Cross, X)")
+        # size_5_filter = data["filters"]["size_5"]
+        # print("✓ size_5  필터 로드 완료 (Cross, X)")
+        # size_13_filter = data["filters"]["size_13"]
+        # print("✓ size_13  필터 로드 완료 (Cross, X)")
+        # size_25_filter = data["filters"]["size_25"]
+        # print("✓ size_25  필터 로드 완료 (Cross, X)")
+        # input("\n패턴 분석을 진행하시려면 Enter를 눌러주세요.")
+        for filter_name in data["filters"]:
+            print(f"✓ {filter_name}  필터 로드 완료 (Cross, X)")
+        
         input("\n패턴 분석을 진행하시려면 Enter를 눌러주세요.")
         
         print("""#---------------------------------------
 # [2] 패턴 분석 (라벨 정규화 적용)
 #---------------------------------------""")
-        # filter_
-        # MacSimModel.mac_result()
-        # print(f"---- size_5_1 ----")
-        # print(f"Cross 점수: {}")
-        
 
+        for pattern_size, pattern_data in data["patterns"].items():
+            print(f"--- {pattern_size} ---")
+            filter_name_temp = pattern_size.rsplit("_", 1)[0] # 오른쪽부터 1번째 '_'에서 분리
+            result = {}
+            result = MacSimModel.mac_result(
+                data['filters'][f"{filter_name_temp}"]['cross'],
+                data['filters'][f"{filter_name_temp}"]['x'],
+                pattern_data["input"],1
+                )
+            translated = MacSimModel.result_trans(result["evaluation"], pattern_data["expected"])
+            print(f"Cross 점수: {result['point_a']}")
+            print(f"X 점수: {result['point_b']}")
+            print(f"판정: {translated['evaluation']} | expected: {translated['expectation']} | {translated['pass_fail']}")
+        input("\n성능 분석을 진행하시려면 Enter를 눌러주세요.")
 
-        
+        print("""#---------------------------------------
+# [3] 성능 분석 (평균/10회)
+#---------------------------------------
+크기       평균 시간(ms)    연산 횟수
+-------------------------------------""")
     
     # ================================ 도구 ================================
     @staticmethod
@@ -101,11 +118,11 @@ class MacSimModel:
                 continue
 
     @staticmethod
-    def mac_result(fil_a,fil_b,pat):
+    def mac_result(fil_a,fil_b, pat, target_cycle=1):
         # 필터 A 점수 계산
-        cycle_10 = 1 # mac 연산 평균을 위한 10번 계산
+        cycle = 1 # mac 연산 평균을 위한 target_cycle 만큼 계산
         total_time = 0
-        while cycle_10 <= 10:
+        while cycle <= target_cycle:
             start_time = time.perf_counter() # 측정 시작
             point_a = 0.0
             for i in range(0,len(fil_a)):
@@ -119,20 +136,18 @@ class MacSimModel:
                     point_b += fil_b[i][j] * pat[i][j]
             end_time = time.perf_counter()
             total_time += end_time - start_time
-            cycle_10 += 1
+            cycle += 1
         
         # 연산 횟수
         mac_cycle = (len(fil_a) * len(fil_a[0]))
         # 시간 측정(초 단위로 측정되므로 *1000 으로 ms 단위로 변환)
-        mac_time_avg = (total_time/10) * 1000
+        mac_time_avg = (total_time/target_cycle) * 1000
         # 판정
         if abs(point_a - point_b) < 1e-9 :
             evaluation = "UNDECIDED"
         elif point_a > point_b:
             evaluation = "A"
         else : evaluation = "B"
-
-        
 
         # 딕셔너리 형태로 반환
         result = {
@@ -141,6 +156,28 @@ class MacSimModel:
             }
         
         return result # 나중에 연산 시간도 같이 return하게 수정할 예정
+    
+    @staticmethod
+    def result_trans(raw_evaluation, raw_expectation):
+        # 1. 판정 결과 정규화
+        if  raw_evaluation == "A" :
+            evaluation = "Cross"
+            pass_fail = "PASS"
+        elif raw_evaluation == "B" :
+            evaluation = "X"
+            pass_fail = "PASS"
+        else :
+            evaluation = "UNDECIDED"
+            pass_fail = "FAIL (동점 규칙)"
+
+        if raw_expectation == "x":
+            expectation = "X"
+        elif raw_expectation == "+":
+            expectation = "Cross"
+        else :
+            expectation = raw_expectation
+        result_trans = {"evaluation" : evaluation, "expectation" : expectation, "pass_fail" : pass_fail}
+        return result_trans
         
 
 
