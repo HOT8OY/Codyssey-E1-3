@@ -69,10 +69,12 @@ class MacSimModel:
         
         input("\n패턴 분석을 진행하시려면 Enter를 눌러주세요.")
         
-        print("""#---------------------------------------
+        print("""\n#---------------------------------------
 # [2] 패턴 분석 (라벨 정규화 적용)
 #---------------------------------------""")
 
+        test_count = {"Total_Count" : 0, "Pass_Count" : 0, "Fail_Count" : 0}
+        fail_cases = []
         for pattern_size, pattern_data in data["patterns"].items():
             print(f"--- {pattern_size} ---")
             filter_name_temp = pattern_size.rsplit("_", 1)[0] # 오른쪽부터 1번째 '_'에서 분리
@@ -80,19 +82,63 @@ class MacSimModel:
             result = MacSimModel.mac_result(
                 data['filters'][f"{filter_name_temp}"]['cross'],
                 data['filters'][f"{filter_name_temp}"]['x'],
-                pattern_data["input"],1
+                pattern_data["input"],
                 )
             translated = MacSimModel.result_trans(result["evaluation"], pattern_data["expected"])
             print(f"Cross 점수: {result['point_a']}")
             print(f"X 점수: {result['point_b']}")
             print(f"판정: {translated['evaluation']} | expected: {translated['expectation']} | {translated['pass_fail']}")
+            
+            # 결과 요약을 위한 결과 저장
+            test_count["Total_Count"] += 1
+            if translated['pass_fail'] == "PASS":
+                test_count["Pass_Count"] += 1
+            elif translated['pass_fail'] == "FAIL (동점 규칙)":
+                test_count["Fail_Count"] += 1
+                fail_cases.append(f"- {pattern_size}: 동점(UNDECIDED) 처리 규칙에 따라 FAIL")
+            else: # 혹시 다른 이유로 FAIL(오답)인 경우도 처리
+                test_count["Fail_Count"] += 1
+                fail_cases.append(f"- {pattern_size}: 오답으로 인해 FAIL")
+
         input("\n성능 분석을 진행하시려면 Enter를 눌러주세요.")
 
-        print("""#---------------------------------------
+        print("""\n#---------------------------------------
 # [3] 성능 분석 (평균/10회)
 #---------------------------------------
 크기       평균 시간(ms)    연산 횟수
 -------------------------------------""")
+        for pattern_size, pattern_data in data["patterns"].items():
+            filter_name_temp = pattern_size.rsplit("_", 1)[0] # 오른쪽부터 1번째 '_'에서 분리
+            result = {}
+            result = MacSimModel.mac_result(
+                data['filters'][f"{filter_name_temp}"]['cross'],
+                data['filters'][f"{filter_name_temp}"]['x'],
+                pattern_data["input"],
+                10 # 10 회 돌려서 평균시간 받기
+                )
+            size = len(pattern_data["input"])
+
+            print(f"{size} x {size}\t{result["mac_time_avg"]:.3f} \t {result["mac_cycle"]}")
+        
+        input("\n결과 요약을 보시려면 Enter를 눌러주세요.")
+
+        print("""\n#---------------------------------------
+# [4] 결과 요약
+#---------------------------------------""")
+        print(f"총 테스트 : {test_count['Total_Count']}개")
+        print(f"통과 : {test_count['Pass_Count']}개")
+        print(f"실패 : {test_count['Fail_Count']}개")
+        if len(fail_cases) > 0:
+            print("실패 케이스 :")
+            for case in fail_cases:
+                print(case)
+        else :
+            print("실패 케이스가 없습니다.")
+        
+        input("\ndata.json 분석이 끝났습니다.\n메뉴로 돌아가시려면 Enter를 눌러주세요.")
+
+
+
     
     # ================================ 도구 ================================
     @staticmethod
@@ -162,20 +208,27 @@ class MacSimModel:
         # 1. 판정 결과 정규화
         if  raw_evaluation == "A" :
             evaluation = "Cross"
-            pass_fail = "PASS"
         elif raw_evaluation == "B" :
             evaluation = "X"
-            pass_fail = "PASS"
         else :
             evaluation = "UNDECIDED"
-            pass_fail = "FAIL (동점 규칙)"
-
+        
+        # 2. expected 값 정규화
         if raw_expectation == "x":
             expectation = "X"
         elif raw_expectation == "+":
             expectation = "Cross"
         else :
             expectation = raw_expectation
+        
+        # 3. PASS / FAIL 판정
+        if evaluation == expectation:
+            pass_fail = "PASS"
+        elif evaluation == "UNDECIDED":
+            pass_fail = "FAIL (동점 규칙)"
+        else :
+            pass_fail = "FAIL (오답)"
+
         result_trans = {"evaluation" : evaluation, "expectation" : expectation, "pass_fail" : pass_fail}
         return result_trans
         
