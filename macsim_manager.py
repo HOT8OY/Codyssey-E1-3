@@ -21,7 +21,24 @@ class MacSimManager:
                 case "1":
                     # print("\n#=======================================")
                     print("\n모드 1. 사용자 입력 모드로 진입합니다.")
-                    MacSimModel.mode_one()
+                    while True:
+                        print("\n      [입력 방식 선택]\n")
+                        print("1. 3x3 직접 수동 입력 (기본 과제)")
+                        print("2. NxN 패턴 자동 생성 (보너스 과제)")
+                        print("3. 메인메뉴로 돌아가기")
+                        selection = input("\n선택 : ").strip()
+                        match selection:
+                            case "1":
+                                MacSimModel.mode_one()
+                                break
+                            case "2":
+                                MacSimModel.mode_one_custom()
+                                break
+                            case "3":
+                                print("\n메인메뉴로 돌아갑니다.")
+                                break
+                            case _:
+                                print("숫자 1 ~ 3만 입력 가능합니다.")
 
                 case "2":
                     # print("\n#=======================================")

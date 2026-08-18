@@ -2,7 +2,7 @@ import time
 import json
 
 class MacSimModel:
-    # ================================ MODE 1 ================================
+    # ================================ MODE 1 3x3 ================================
     def mode_one():
         print("""\n#---------------------------------------
 # [1] 필터 입력
@@ -10,7 +10,7 @@ class MacSimModel:
         print("필터 A (각 줄에 3개의 숫자를 공백으로 구분해 입력하세요.)")
         filter_a = []
         for i in range(1,4):
-            filter_a.append(MacSimModel.to_list(i))
+            filter_a.append(MacSimModel.to_2d_list(i,3))
         print("\n")
         for i in range(0, len(filter_a)):
             print(filter_a[i])
@@ -18,7 +18,7 @@ class MacSimModel:
         print("\n필터 B (각 줄에 3개의 숫자를 공백으로 구분해 입력하세요.)")
         filter_b = []
         for i in range(1,4):
-            filter_b.append(MacSimModel.to_list(i))
+            filter_b.append(MacSimModel.to_2d_list(i,3))
         print("\n")
         for i in range(0, len(filter_b)):
             print(filter_b[i])
@@ -29,12 +29,12 @@ class MacSimModel:
 패턴 (각 줄에 3개의 숫자를 공백으로 구분해 입력하세요.)""")
         pattern = []
         for i in range(1,4):
-            pattern.append(MacSimModel.to_list(i))
+            pattern.append(MacSimModel.to_2d_list(i,3))
         print("\n")
         for i in range(0, len(pattern)):
             print(pattern[i])
 
-        print("""#---------------------------------------
+        print("""\n#---------------------------------------
 # [3] MAC 결과
 #---------------------------------------""")
         # MAC 연산
@@ -50,6 +50,65 @@ class MacSimModel:
         else : print(f"판정: 필터 {result['evaluation']}")
         input("\n메뉴로 돌아가시려면 Enter를 눌러주세요.")
 
+    # ================================ MODE 1 N x N (사용자 입력) ================================
+    def mode_one_custom():
+        print("""\n#---------------------------------------
+# [1] 필터 선택
+#---------------------------------------""")
+        print("사이즈를 입력해주세요.\n사이즈는 정수, 홀수, 양수, 3 이상만 가능합니다.")
+        print("(ex : '5' 입력 => [5 x 5] 필터 자동 생성.)")
+        while True:
+            selected_size = input("\n사이즈 입력 : ").strip()
+            try :
+                selected_size = abs(int(selected_size))
+            except :
+                print("숫자(정수)만 입력 가능합니다.")
+                continue
+            if selected_size < 3:
+                print("3이상의 홀수를 입력해주세요.")
+            elif selected_size % 2 == 0:
+                print("0이나 짝수가 아닌 홀수를 입력해주세요.")
+            elif selected_size % 2 == 1:
+                print(f"\n{selected_size} x {selected_size} 크기의 필터를 자동 생성합니다.")
+                break
+            else : print("숫자(정수)를 입력해주세요.")
+        # 필터 생성
+        filter_cross = MacSimModel.generate_filter(selected_size, "Cross")
+        filter_x = MacSimModel.generate_filter(selected_size, "X")
+
+        print(f"""\n#---------------------------------------
+# [2] 패턴 입력
+#---------------------------------------
+패턴 (각 줄에 {selected_size}개의 숫자를 공백으로 구분해 입력하세요.)""")
+        pattern = []
+        # 패턴 직접 입력
+        for i in range(1,selected_size + 1):
+            pattern.append(MacSimModel.to_2d_list(i,selected_size))
+        print("\n")
+        # 입력된 패턴 출력
+        for i in range(0, len(pattern)):
+            print(pattern[i])
+
+        print("""\n#---------------------------------------
+# [3] MAC 결과
+#---------------------------------------""")
+        # MAC 연산
+        result = {}
+        result = MacSimModel.mac_result(filter_cross, filter_x, pattern, 10)
+        print(f"Cross 점수: {result['point_a']}")
+        print(f"X 점수: {result['point_b']}")
+        print(f"연산 시간(평균/10회): {result['mac_time_avg']:.3f} ms")
+        print(f"mac 연산 횟수: {result['mac_cycle']}회")
+
+        if result['evaluation'] == 'UNDECIDED':
+            print("판정: 판정 불가 (|Cross - X| < 1e-9)")
+        elif result['evaluation'] == 'A':
+            print("판정 : Cross")
+        elif result['evaluation'] == 'B':
+            print("판정 : X")
+        input("\n메뉴로 돌아가시려면 Enter를 눌러주세요.")
+
+
     # ================================ MODE 2 ================================
     def mode_two():
         with open("data/data.json", "r", encoding="utf-8") as f:
@@ -57,13 +116,7 @@ class MacSimModel:
         print("""\n#---------------------------------------
 # [1] 필터 로드
 #---------------------------------------""")
-        # size_5_filter = data["filters"]["size_5"]
-        # print("✓ size_5  필터 로드 완료 (Cross, X)")
-        # size_13_filter = data["filters"]["size_13"]
-        # print("✓ size_13  필터 로드 완료 (Cross, X)")
-        # size_25_filter = data["filters"]["size_25"]
-        # print("✓ size_25  필터 로드 완료 (Cross, X)")
-        # input("\n패턴 분석을 진행하시려면 Enter를 눌러주세요.")
+        # 의미없는 필터 로드 완료 출력문
         for filter_name in data["filters"]:
             print(f"✓ {filter_name}  필터 로드 완료 (Cross, X)")
         
@@ -89,7 +142,7 @@ class MacSimModel:
             print(f"X 점수: {result['point_b']}")
             print(f"판정: {translated['evaluation']} | expected: {translated['expectation']} | {translated['pass_fail']}")
             
-            # 결과 요약을 위한 결과 저장
+            # '[4] 결과 요약'을 위한 결과 저장
             test_count["Total_Count"] += 1
             if translated['pass_fail'] == "PASS":
                 test_count["Pass_Count"] += 1
@@ -107,8 +160,15 @@ class MacSimModel:
 #---------------------------------------
 크기       평균 시간(ms)    연산 횟수
 -------------------------------------""")
+        visited_sizes = set() # 이미 측정한 크기를 담을 집합
         for pattern_size, pattern_data in data["patterns"].items():
             filter_name_temp = pattern_size.rsplit("_", 1)[0] # 오른쪽부터 1번째 '_'에서 분리
+
+            # 이미 출력한 크기라면 건너뜀
+            if filter_name_temp in visited_sizes:
+                continue
+            visited_sizes.add(filter_name_temp)
+
             result = {}
             result = MacSimModel.mac_result(
                 data['filters'][f"{filter_name_temp}"]['cross'],
@@ -118,7 +178,7 @@ class MacSimModel:
                 )
             size = len(pattern_data["input"])
 
-            print(f"{size} x {size}\t{result["mac_time_avg"]:.3f} \t {result["mac_cycle"]}")
+            print(f"{size} x {size}\t\t{result["mac_time_avg"]:.3f} \t\t {result["mac_cycle"]}")
         
         input("\n결과 요약을 보시려면 Enter를 눌러주세요.")
 
@@ -142,13 +202,13 @@ class MacSimModel:
     
     # ================================ 도구 ================================
     @staticmethod
-    def to_list(row):
+    def to_2d_list(row, selected_size = 3):
         while True:
             a_str = input("\n")
             a_str = a_str.split(" ")
-            del a_str[4:]   # 4개 이상은 삭제
+            del a_str[selected_size + 1:]   # 설정된 크기 이상은 삭제
             # 입력 검증
-            if len(a_str) == 3:
+            if len(a_str) == selected_size:
                 try:
                     a_int = []
                     for i in a_str: # list에서 하나씩 빼서 인트로 변환 후 다른 list에 넣기
@@ -160,8 +220,42 @@ class MacSimModel:
                     print("⚠️ 숫자만 넣어주세요.")
                     continue
             else:
-                print("⚠️ '공백'을 구분자로 사용하여 숫자 3개만 넣어주세요.")
+                print(f"⚠️ '공백'을 구분자로 사용하여 숫자 {selected_size}개만 넣어주세요.")
                 continue
+    
+    @staticmethod
+    def generate_filter(N, filter_type):
+        #  X 패턴 생성:
+        # 주 대각선: row == col (왼쪽 위 $\rightarrow$ 오른쪽 아래)
+        # 반대 대각선: row + col == N - 1 (오른쪽 위 $\rightarrow$ 왼쪽 아래)
+        # 위 두 위치에 1.0을 채움
+        if filter_type.upper() == "X":
+            filter_data = []
+            for row in range(N):
+                current_row = []
+                for col in range(N):
+                    if (row == col) or (row + col == N -1) :
+                        current_row.append(1.0)
+                    else :
+                        current_row.append(0.0)
+                filter_data.append(current_row)
+            return filter_data          
+        
+        # 십자가(Cross) 패턴 생성:
+        # 가운데 행: row == N // 2
+        # 가운데 열: col == N // 2
+        # 위 두 위치에 1.0을 채움 (예: $N=3$이면 1번 인덱스가 중심)
+        elif filter_type == "Cross":
+            filter_data = []
+            for row in range(N):
+                current_row = []
+                for col in range(N):
+                    if (row == N // 2) or (col == N // 2):
+                        current_row.append(1.0)
+                    else :
+                        current_row.append(0.0)
+                filter_data.append(current_row)
+            return filter_data
 
     @staticmethod
     def mac_result(fil_a,fil_b, pat, target_cycle=1):
