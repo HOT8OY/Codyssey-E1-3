@@ -19,9 +19,9 @@ class MacSimManager:
 
             match choice:
                 case "1":
-                    # print("\n#=======================================")
                     print("\n모드 1. 사용자 입력 모드로 진입합니다.")
                     while True:
+                        print("\n=====================================")
                         print("\n      [입력 방식 선택]\n")
                         print("1. 3x3 직접 수동 입력 (기본 과제)")
                         print("2. NxN 패턴 자동 생성 (보너스 과제)")
@@ -41,7 +41,7 @@ class MacSimManager:
                                 print("숫자 1 ~ 3만 입력 가능합니다.")
 
                 case "2":
-                    # print("\n#=======================================")
+                    print("\n#=======================================")
                     print("\n모드 2. data.json 분석 모드로 진입합니다.")
                     MacSimModel.mode_two()
 
